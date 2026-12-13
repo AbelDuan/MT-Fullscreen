@@ -124,5 +124,18 @@ design/icon-1024.png                                   图标源文件
 
 ## 版本
 
+- `1.1.0` — 修正触发条件：不再要求 Activity 必须是 `MSCActivity`（KKV 等店铺页用的是别的
+  Activity 类名，v1.0 因此在那些页面一条 `widen` 都不会打）。改为对所有 `com.meituan.*`
+  Activity 在 `onResume` / `onConfigurationChanged` 后按 300/800/1500/2500/4000ms 各查一次，
+  并打印 `page.f absent` / 命中与改宽结果，便于定位是「类名不对」还是「没命中容器」。
 - `1.0.0` — 首个可用版本：定位到 `page.view.f` 半屏容器，setLayoutParams 拦截 + onResume 复查；加入图标。
 - `0.1.0`–`0.4.0` — 探针版本，用于打印 View 树与方法栈（`MainHook.java` 注释里保留了实测数据）。
+
+## 已知坑
+
+- 模块代码在**目标进程启动时**加载一次。`pm install -r` 之后必须
+  `adb shell am force-stop com.sankuai.meituan` 再重开，否则跑的还是旧 dex。
+- 判断注入是否成功，最便宜的是 `ls -lt /data/adb/lspd/log/`（文件名带 lspd 启动时间）
+  加 `grep com.abel.mtfullscreen modules_*.log | tail`，看 `loaded v…` 的时间戳是否在重装之后。
+- `/data/adb` 下的 `modules_config.db` 是 lspd 的权威配置：`apk_path` 要和 `pm path` 逐字符一致，
+  `modules_state.enabled=1`，`scope` 里有 `com.sankuai.meituan`。三样都对才会注入。
