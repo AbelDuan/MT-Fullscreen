@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MT Fullscreen</string>
+    <string name="app_desc">让美团店铺/小程序页在宽屏上铺满宽度</string>
+</resources>
