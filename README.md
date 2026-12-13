@@ -122,8 +122,19 @@ design/icon-1024.png                                   图标源文件
 # 产物 dist/MTFullscreen-v1.0.0.apk
 ```
 
+## 两种店铺模板
+
+美团现在有**两套**店铺页容器，宽度限制的来源不一样：
+
+| 模板 | 容器 | 机制 | 状态 |
+|---|---|---|---|
+| 老模板（歪马送酒、沃尔玛送酒等 MSC 店铺） | `com.meituan.msc.modules.page.view.f` | 父容器 `page.n` 把它的 `LayoutParams.width` 设成 `屏宽/2`（836px），两侧各留 418px 空 View | **已修**：把 LP 改成 `MATCH_PARENT`，实测 836 → 1672、left=0，页面铺满 |
+| 新模板（KKV 这类 RN 店铺） | `com.meituan.msc.mmpviews.view.b`，父级 `render.rn.j` | LP 本来就是 `MATCH_PARENT`，但父级测量时只给 835px；View 层改宽后整条父链（`page.view.f` / `page.n`）都变 1672，**渲染内容仍画在左侧 835px 画布内** | **未修**：需要改 MSC 渲染层的 viewport 宽度，不是改 View 尺寸能解决的 |
+
 ## 版本
 
+- `1.8.0` — 加 `View.measure` 层拦截（对 `mmpviews.view.b` 强制 `EXACTLY(父宽)`）+ `View.layout` 复查 + 半宽容器探针。
+  实测：View 树全宽，但 KKV 的 RN 渲染内容仍在左侧 835px 画布内 —— 记录为已知限制。
 - `1.1.0` — 修正触发条件：不再要求 Activity 必须是 `MSCActivity`（KKV 等店铺页用的是别的
   Activity 类名，v1.0 因此在那些页面一条 `widen` 都不会打）。改为对所有 `com.meituan.*`
   Activity 在 `onResume` / `onConfigurationChanged` 后按 300/800/1500/2500/4000ms 各查一次，
